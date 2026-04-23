@@ -1,0 +1,13 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 355653384808.dkr.ecr.us-east-1.amazonaws.com
+  build:
+    commands:
+      - docker build -t brain-app .
+      - docker tag brain-app:latest 355653384808.dkr.ecr.us-east-1.amazonaws.com/brain-app:latest
+  post_build:
+    commands:
+      - docker push 355653384808.dkr.ecr.us-east-1.amazonaws.com/brain-app:latest
