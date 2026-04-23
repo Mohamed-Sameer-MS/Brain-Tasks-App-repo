@@ -1,13 +1,35 @@
 version: 0.2
 
+env:
+  variables:
+    AWS_REGION: us-east-1
+    ECR_REPO: brain-app
+    IMAGE_TAG: latest
+
 phases:
+  install:
+    commands:
+      - echo Installing kubectl
+      - curl -LO https://dl.k8s.io/release/v1.34.0/bin/linux/amd64/kubectl
+      - chmod +x kubectl
+      - mv kubectl /usr/local/bin/
+
   pre_build:
     commands:
-      - aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 355653384808.dkr.ecr.us-east-1.amazonaws.com
+      - echo Logging into ECR
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin 355653384808.dkr.ecr.$AWS_REGION.amazonaws.com
+
   build:
     commands:
-      - docker build -t brain-app .
-      - docker tag brain-app:latest 355653384808.dkr.ecr.us-east-1.amazonaws.com/brain-app:latest
+      - echo Build Docker image
+      - docker build -t $ECR_REPO:$IMAGE_TAG .
+      - docker tag $ECR_REPO:$IMAGE_TAG 355653384808.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG
+
   post_build:
     commands:
-      - docker push 355653384808.dkr.ecr.us-east-1.amazonaws.com/brain-app:latest
+      - echo Push image
+      - docker push 355653384808.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG
+      - echo Deploy to EKS
+      - aws eks update-kubeconfig --region $AWS_REGION --name brain-cluster
+      - kubectl apply -f deployment.yaml
+      - kubectl apply -f service.yaml
