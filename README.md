@@ -80,13 +80,14 @@ EXPOSE 3000
 
 CMD ["nginx", "-g", "daemon off;"]
 
-
 ---
 
 ## Build and Run Docker
 
 docker build -t brain-app .
 docker run -d -p 3000:3000 brain-app
+
+<img width="1603" height="513" alt="image" src="https://github.com/user-attachments/assets/fe619cf1-94d7-4e28-b845-d23776decac9" />
 
 ---
 
